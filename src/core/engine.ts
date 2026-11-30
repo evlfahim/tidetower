@@ -2,7 +2,7 @@
 
 import { generateWaves, type WavePlan, type EnemyType } from './waves'
 import { generateTideCurve, modifiersAt, type TideCurve } from './tide'
-import { createBuoy, fireBuoy, buoyStats, distanceTo, type Buoy, type BuoyType } from './buoys'
+import { createBuoy, fireBuoy, buoyStats, distanceTo, upgradeBuoy, upgradeCost, sellValue, type Buoy, type BuoyType } from './buoys'
 import { defaultMap, pathLength, positionAt, type GameMap } from './path'
 
 export interface Enemy {
@@ -206,4 +206,69 @@ export function playToEnd(state: GameState, maxSeconds = 600, dt = 0.1): GameSta
     stepGame(state, dt)
   }
   return state
+}
+
+export type PlacementError =
+  | 'not-playing'
+  | 'out-of-bounds'
+  | 'on-path'
+  | 'occupied'
+  | 'insufficient-gold'
+
+export interface PlacementCheck {
+  ok: boolean
+  reason?: PlacementError
+}
+
+/** Check whether a buoy can be placed at (x, y). */
+export function canPlaceBuoy(state: GameState, x: number, y: number, type: BuoyType = 'cannon'): PlacementCheck {
+  if (state.status !== 'playing') return { ok: false, reason: 'not-playing' }
+  if (x < 0 || y < 0 || x >= state.map.cols || y >= state.map.rows) return { ok: false, reason: 'out-of-bounds' }
+  if (state.map.path.some((p) => p.x === x && p.y === y)) return { ok: false, reason: 'on-path' }
+  if (state.buoys.some((b) => b.x === x && b.y === y)) return { ok: false, reason: 'occupied' }
+  const stats = buoyStats(type, 1)
+  if (state.gold < stats.cost) return { ok: false, reason: 'insufficient-gold' }
+  // Path must remain fully traversable: every path cell must be free of buoys.
+  if (pathBlocked(state)) return { ok: false, reason: 'on-path' }
+  return { ok: true }
+}
+
+/** True if any path cell is occupied by a buoy (path fully blocked). */
+export function pathBlocked(state: GameState): boolean {
+  return state.buoys.some((b) => state.map.path.some((p) => p.x === b.x && p.y === b.y))
+}
+
+/** Place a buoy if valid; returns the buoy or null. */
+export function placeBuoy(state: GameState, type: BuoyType, x: number, y: number): Buoy | null {
+  const check = canPlaceBuoy(state, x, y, type)
+  if (!check.ok) return null
+  return addBuoy(state, type, x, y)
+}
+
+/** Upgrade a buoy in place. Returns the upgraded buoy or null. */
+export function upgradeBuoyAt(state: GameState, buoyId: number): Buoy | null {
+  if (state.status !== 'playing') return null
+  const idx = state.buoys.findIndex((b) => b.id === buoyId)
+  if (idx === -1) return null
+  const buoy = state.buoys[idx]
+  const cost = upgradeCost(buoy)
+  if (cost === null) return null
+  if (state.gold < cost) return null
+  const upgraded = upgradeBuoy(buoy)
+  if (!upgraded) return null
+  state.gold -= cost
+  state.buoys[idx] = upgraded
+  return upgraded
+}
+
+/** Sell a buoy; returns gold refund or null. */
+export function sellBuoy(state: GameState, buoyId: number): number | null {
+  if (state.status !== 'playing') return null
+  const idx = state.buoys.findIndex((b) => b.id === buoyId)
+  if (idx === -1) return null
+  const buoy = state.buoys[idx]
+  const refund = sellValue(buoy)
+  state.gold += refund
+  state.buoys.splice(idx, 1)
+  return refund
 }
