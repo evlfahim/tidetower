@@ -29,7 +29,7 @@ Core logic lives in src/core (pure TS, no DOM); the browser UI in src/ui is a th
 
 ## Steps
 - [x] 1. Set up Vite + TypeScript + Vitest project; add npm scripts for dev, build, test
-- [ ] 2. Implement seeded RNG (mulberry32) and daily-seed generator from date string; unit test determinism
+- [x] 2. Implement seeded RNG (mulberry32) and daily-seed generator from date string; unit test determinism
 - [ ] 3. Implement tide pressure model (ebb/flood/high/low phases, pressure curve from seed); unit test
 - [ ] 4. Implement wave/enemy generation from seed (types, HP, speed, spawn schedule); unit test
 - [ ] 5. Implement buoy types, upgrade tiers, and firing/range logic; unit test
