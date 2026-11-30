@@ -2,18 +2,34 @@
 
 A browser tower defense where **tide pressure** and **upgradeable buoys** shape the waves — with a **daily seed** that makes every run a fresh, shareable puzzle.
 
-## Gameplay
+![TideTower desktop](docs/screenshots/desktop.png)
 
-- Enemies (drifters, gulls, crabs, leviathans) follow the path toward your base.
-- **Tide pressure** rises and falls through ebb/flood/high/low phases, shifting enemy speed, spawn rate, and buoy range each wave.
-- Place **buoys** (cannon / sonar / reef) on the grid. Each has 3 upgrade tiers:
-  - **Cannon** — single-target damage
-  - **Sonar** — slows enemies
-  - **Reef** — area-of-effect damage
-- Cannot fully block the path. Earn gold per kill, upgrade or sell buoys, protect your base.
-- Daily seed mode: the seed generates the wave layout, enemy mix, and tide curve. Share the seed string to replay the same run.
+![TideTower mobile](docs/screenshots/mobile.png)
 
-## Run locally
+## Why TideTower?
+
+Most tower defenses treat the battlefield as static. TideTower adds a living ocean: the tide rises and falls through ebb/flood/high/low phases, shifting enemy speed, spawn rate, and buoy range every wave — and a daily seed makes every run a unique, shareable puzzle.
+
+| | TideTower | oldj/html5-tower-defense | techwithtim/Tower-Defense-Game | Brackeys/Tower-Defense-Tutorial | DrFlower/TowerDefense-GameFramework-Demo | Anuken/Mindustry |
+|---|---|---|---|---|---|---|
+| Water/tide pressure | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Daily seed mode | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Upgradeable buoys (3 types × 3 tiers) | ✅ | partial | ❌ | ❌ | partial | partial |
+| Browser / web | ✅ | ✅ | ❌ (pygame) | ❌ (Unity) | ❌ (framework) | ✅ |
+| Modular, dependency-free core | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+## Features
+
+- **Tide pressure meter** — rising/falling tide shifts enemy speed, spawn rate, and buoy range each wave
+- **Upgradeable buoys** — cannon (damage), sonar (slow), reef (AoE), each with 3 upgrade tiers
+- **Daily seed mode** — seeded RNG generates wave layout, enemy mix, and tide curve; share the seed string to replay the same run
+- **Wave system** — escalating pressure with an ebb/flood/high/low tide-phase timeline
+- **Base health, gold economy, placement rules** — cannot fully block the path
+- **Score and streak tracking** — persisted in localStorage
+- **Canvas rendering, zero runtime dependencies** — plus a headless, dependency-free core for testing
+- **Plugin-ready core** — pure TypeScript engine with no DOM/canvas dependencies
+
+## Install and run
 
 ```bash
 npm install
@@ -24,7 +40,7 @@ npm run preview    # preview the production build
 
 Open the printed local URL in a browser. The game boots with today's daily seed (`YYYY-MM-DD`).
 
-## Run tests
+## Tests
 
 ```bash
 npm test           # vitest run (unit + headless engine tests)
@@ -61,7 +77,7 @@ scripts/cli.ts Headless CLI runner
 test/          Vitest unit tests
 ```
 
-## Turn the core into a plugin
+## Becoming a plugin
 
 The core in `src/core` is dependency-free pure TypeScript — no DOM, no canvas, no browser globals. To reuse it as a plugin:
 
