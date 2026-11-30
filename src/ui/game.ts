@@ -8,6 +8,7 @@ import { buoyStats, upgradeCost, sellValue, effectiveRange, type BuoyType } from
 import { pressureAt, phaseAt, modifiersAt } from '../core/tide'
 import { positionAt } from '../core/path'
 import { dailySeed } from '../core/rng'
+import { loadStreak, recordResult, shareText, type StreakData } from '../core/daily'
 
 const CELL = 44
 
@@ -50,6 +51,11 @@ export class TideTowerApp {
   private tideLabel!: HTMLElement
   private seedLabel!: HTMLElement
   private statusLabel!: HTMLElement
+  private shareBtn!: HTMLButtonElement
+  private streakLabel!: HTMLElement
+  private streakBestLabel!: HTMLElement
+  private streakData: StreakData
+  private recordedForStatus: string | null = null
   private toolbar!: HTMLElement
   private buoyPanel!: HTMLElement
 
@@ -61,7 +67,10 @@ export class TideTowerApp {
       <div class="tt-shell">
         <header class="tt-header">
           <h1>TideTower</h1>
-          <div class="tt-seed">Seed: <code id="tt-seed"></code></div>
+          <div class="tt-seed">Seed: <code id="tt-seed"></code>
+            <button id="tt-share" class="tt-share" title="Copy share text">Share</button>
+          </div>
+          <div class="tt-streak">Streak <strong id="tt-streak">0</strong> · Best <strong id="tt-best">0</strong></div>
         </header>
         <div class="tt-hud">
           <div class="tt-stat"><span class="tt-label">Gold</span><span id="tt-gold" class="tt-value">0</span></div>
@@ -99,11 +108,17 @@ export class TideTowerApp {
     this.tideBar = root.querySelector('#tt-tide-bar')!
     this.tideLabel = root.querySelector('#tt-tide-label')!
     this.seedLabel = root.querySelector('#tt-seed')!
+    this.shareBtn = root.querySelector('#tt-share')!
+    this.streakLabel = root.querySelector('#tt-streak')!
+    this.streakBestLabel = root.querySelector('#tt-best')!
+    this.streakData = loadStreak(window.localStorage)
     this.statusLabel = root.querySelector('#tt-status')!
     this.toolbar = root.querySelector('#tt-toolbar')!
     this.buoyPanel = root.querySelector('#tt-panel')!
 
     this.seedLabel.textContent = this.state.seed
+    this.refreshStreakLabels()
+    this.shareBtn.addEventListener('click', () => this.onShare())
 
     this.buildToolbar()
     this.canvas.addEventListener('click', (e) => this.onCanvasClick(e))
@@ -122,9 +137,41 @@ export class TideTowerApp {
     cancelAnimationFrame(this.raf)
   }
 
+  private refreshStreakLabels() {
+    this.streakLabel.textContent = String(this.streakData.streak)
+    this.streakBestLabel.textContent = String(this.streakData.bestStreak)
+  }
+
+  private onShare() {
+    const won = this.state.status === 'won'
+    const text = shareText(this.state.seed, won, this.state.score, this.streakData.streak)
+    const done = () => {
+      this.shareBtn.textContent = 'Copied!'
+      setTimeout(() => { this.shareBtn.textContent = 'Share' }, 1500)
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        window.prompt('Copy this share text:', text)
+      })
+    } else {
+      window.prompt('Copy this share text:', text)
+    }
+  }
+
+  private maybeRecordResult() {
+    const s = this.state
+    if (s.status !== 'won' && s.status !== 'lost') return
+    const key = `${s.seed}:${s.status}`
+    if (this.recordedForStatus === key) return
+    this.recordedForStatus = key
+    this.streakData = recordResult(window.localStorage, s.seed, s.status === 'won')
+    this.refreshStreakLabels()
+  }
+
   private restart() {
     const seed = this.state.seed
     this.state = createGame(seed)
+    this.recordedForStatus = null
     this.selectedBuoyId = null
     this.panelSig = ''
     this.paused = false
@@ -229,6 +276,7 @@ export class TideTowerApp {
     if (!this.paused && this.state.status === 'playing') {
       stepGame(this.state, dt)
     }
+    this.maybeRecordResult()
     this.draw()
     this.updateHud()
     this.onStateChange?.(this.state)

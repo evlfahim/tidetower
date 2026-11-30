@@ -38,3 +38,8 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #04161f; color
 .tt-status { text-align: center; font-weight: 700; min-height: 1.4rem; }
 .tt-status.won { color: #7ee081; }
 .tt-status.lost { color: #ff5c7a; }
+
+.tt-share { margin-left: 0.5rem; padding: 0.15rem 0.6rem; font-size: 0.75rem; border-radius: 6px; border: 1px solid #2a4a5a; background: #12303f; color: #9be7ff; cursor: pointer; }
+.tt-share:hover { background: #1a3d4f; }
+.tt-streak { font-size: 0.8rem; color: #7fa8b8; }
+.tt-streak strong { color: #ffd166; }
