@@ -43,3 +43,18 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #04161f; color
 .tt-share:hover { background: #1a3d4f; }
 .tt-streak { font-size: 0.8rem; color: #7fa8b8; }
 .tt-streak strong { color: #ffd166; }
+
+.tt-shell { position: relative; }
+.tt-overlay { position: absolute; inset: 0; background: rgba(4,20,28,0.72); display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 12px; }
+.tt-overlay[hidden] { display: none; }
+.tt-result { background: #0d2c3d; border: 1px solid #2a5a78; border-radius: 14px; padding: 1.5rem 2rem; text-align: center; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.tt-result h2 { margin: 0 0 1rem; font-size: 1.8rem; }
+.tt-result h2.won { color: #7ee081; }
+.tt-result h2.lost { color: #ff5c7a; }
+.tt-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1.2rem; }
+.tt-result-grid div { background: #08202d; border-radius: 8px; padding: 0.5rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.tt-result-grid span { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8fb3c4; }
+.tt-result-grid strong { font-size: 1.1rem; color: #e8f6fb; }
+.tt-result-actions { display: flex; gap: 0.5rem; justify-content: center; }
+.tt-result-actions button { background: #16405a; color: #e8f6fb; border: 1px solid #2a5a78; border-radius: 8px; padding: 0.5rem 0.9rem; cursor: pointer; font-weight: 600; }
+.tt-result-actions button:hover { background: #1d4f6e; }

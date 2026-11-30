@@ -9,6 +9,7 @@ import { pressureAt, phaseAt, modifiersAt } from '../core/tide'
 import { positionAt } from '../core/path'
 import { dailySeed } from '../core/rng'
 import { loadStreak, recordResult, shareText, type StreakData } from '../core/daily'
+import { summarizeResult } from '../core/result'
 
 const CELL = 44
 
@@ -58,6 +59,9 @@ export class TideTowerApp {
   private recordedForStatus: string | null = null
   private toolbar!: HTMLElement
   private buoyPanel!: HTMLElement
+  private overlay!: HTMLElement
+  private resultTitle!: HTMLElement
+  private resultGrid!: HTMLElement
 
   constructor(root: HTMLElement, opts: UiOptions = {}) {
     this.state = createGame(opts.seed ?? dailySeed())
@@ -94,6 +98,16 @@ export class TideTowerApp {
             <div class="tt-status" id="tt-status"></div>
           </aside>
         </div>
+        <div class="tt-overlay" id="tt-overlay" hidden>
+          <div class="tt-result">
+            <h2 id="tt-result-title"></h2>
+            <div class="tt-result-grid" id="tt-result-grid"></div>
+            <div class="tt-result-actions">
+              <button id="tt-again">Play again (same seed)</button>
+              <button id="tt-share2">Share result</button>
+            </div>
+          </div>
+        </div>
       </div>`
 
     this.canvas = root.querySelector<HTMLCanvasElement>('#tt-canvas')!
@@ -115,6 +129,9 @@ export class TideTowerApp {
     this.statusLabel = root.querySelector('#tt-status')!
     this.toolbar = root.querySelector('#tt-toolbar')!
     this.buoyPanel = root.querySelector('#tt-panel')!
+    this.overlay = root.querySelector('#tt-overlay')!
+    this.resultTitle = root.querySelector('#tt-result-title')!
+    this.resultGrid = root.querySelector('#tt-result-grid')!
 
     this.seedLabel.textContent = this.state.seed
     this.refreshStreakLabels()
@@ -128,6 +145,8 @@ export class TideTowerApp {
       ;(root.querySelector('#tt-pause') as HTMLButtonElement).textContent = this.paused ? 'Resume' : 'Pause'
     })
     root.querySelector('#tt-restart')!.addEventListener('click', () => this.restart())
+    root.querySelector('#tt-again')!.addEventListener('click', () => this.restart())
+    root.querySelector('#tt-share2')!.addEventListener('click', () => this.onShare())
 
     this.lastTs = performance.now()
     this.raf = requestAnimationFrame((t) => this.frame(t))
@@ -175,8 +194,25 @@ export class TideTowerApp {
     this.selectedBuoyId = null
     this.panelSig = ''
     this.paused = false
+    this.overlay.hidden = true
     this.renderPanel()
     this.refreshToolbar()
+  }
+
+  private renderResult() {
+    const s = this.state
+    if (s.status === 'playing') { this.overlay.hidden = true; return }
+    const r = summarizeResult(s)
+    this.overlay.hidden = false
+    this.resultTitle.textContent = r.won ? 'Victory!' : 'Base overrun!'
+    this.resultTitle.className = r.won ? 'won' : 'lost'
+    this.resultGrid.innerHTML = `
+      <div><span>Score</span><strong>${r.score}</strong></div>
+      <div><span>Kills</span><strong>${r.kills}/${r.totalEnemies}</strong></div>
+      <div><span>Leaks</span><strong>${r.leaks}</strong></div>
+      <div><span>Waves</span><strong>${r.wavesCleared}/${r.totalWaves}</strong></div>
+      <div><span>Base</span><strong>${r.baseHealth}/${r.maxBaseHealth}</strong></div>
+      <div><span>Time</span><strong>${r.time.toFixed(0)}s</strong></div>`
   }
 
   private buildToolbar() {
@@ -396,6 +432,7 @@ export class TideTowerApp {
     this.statusLabel.textContent =
       s.status === 'won' ? 'Victory!' : s.status === 'lost' ? 'Base overrun!' : ''
     this.statusLabel.className = `tt-status ${s.status}`
+    this.renderResult()
 
     this.refreshToolbar()
     if (this.selectedBuoyId !== null) {
