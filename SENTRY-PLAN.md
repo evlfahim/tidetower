@@ -38,5 +38,5 @@ Core logic lives in src/core (pure TS, no DOM); the browser UI in src/ui is a th
 - [x] 8. Build canvas UI shell: grid, path, buoys, enemies, tide meter, HUD; wire to core
 - [x] 9. Add daily-seed mode UI: seed display, share button, streak tracking in localStorage
 - [x] 10. Add score/result screen and restart-with-same-seed flow
-- [ ] 11. Add headless CLI runner (node) that plays a seeded game and prints result; wire into CI
+- [x] 11. Add headless CLI runner (node) that plays a seeded game and prints result; wire into CI
 - [ ] 12. Write README: how to run locally, how to run tests, how to turn the core into a plugin
