@@ -33,7 +33,7 @@ Core logic lives in src/core (pure TS, no DOM); the browser UI in src/ui is a th
 - [x] 3. Implement tide pressure model (ebb/flood/high/low phases, pressure curve from seed); unit test
 - [x] 4. Implement wave/enemy generation from seed (types, HP, speed, spawn schedule); unit test
 - [x] 5. Implement buoy types, upgrade tiers, and firing/range logic; unit test
-- [ ] 6. Implement game loop: spawn, move, collide, damage, base health, gold economy; unit test headless
+- [x] 6. Implement game loop: spawn, move, collide, damage, base health, gold economy; unit test headless
 - [ ] 7. Implement placement rules (path not fully blocked) and upgrade/sell actions; unit test
 - [ ] 8. Build canvas UI shell: grid, path, buoys, enemies, tide meter, HUD; wire to core
 - [ ] 9. Add daily-seed mode UI: seed display, share button, streak tracking in localStorage
