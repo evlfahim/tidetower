@@ -28,7 +28,7 @@ TypeScript + Vite + Vitest (plain web, no paid services; core engine is dependen
 Core logic lives in src/core (pure TS, no DOM); the browser UI in src/ui is a thin shell. Wrap the core as a plugin by importing tidetower-core and driving it with a host-provided canvas/input loop, or expose it as an npm package / Web Component.
 
 ## Steps
-- [ ] 1. Set up Vite + TypeScript + Vitest project; add npm scripts for dev, build, test
+- [x] 1. Set up Vite + TypeScript + Vitest project; add npm scripts for dev, build, test
 - [ ] 2. Implement seeded RNG (mulberry32) and daily-seed generator from date string; unit test determinism
 - [ ] 3. Implement tide pressure model (ebb/flood/high/low phases, pressure curve from seed); unit test
 - [ ] 4. Implement wave/enemy generation from seed (types, HP, speed, spawn schedule); unit test
